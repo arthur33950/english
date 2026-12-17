@@ -1,5 +1,5 @@
 // Hors connexion : tout le contenu de l'appli est gardé dans le téléphone.
-const VERSION = "78da4b45";
+const VERSION = "9651c401";
 const CACHE = "english-" + VERSION;
 const POLICES = "english-polices";
 const FICHIERS = ["./", "index.html", "app.js", "data.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png"];

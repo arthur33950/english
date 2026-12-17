@@ -732,9 +732,12 @@ function vueTest(u) {
 
 // ------------------------------------------------------------------ dialogues
 const OPT_D = { texte: false, fr: false, lent: false, rep: false };
-const nomRole = (q) => (q === "client" ? "Client" : q === "moi" ? "Toi" : q);
-const aDroite = (q) => q === "B" || q === "moi";
+const NOMS_ROLES = { client: "Client", moi: "Toi", tel: "Au téléphone", ami: "Un ami" };
+const nomRole = (q) => NOMS_ROLES[q] || q;
 function vueDialogue(d, { u = null } = {}) {
+  // a droite : toi si tu parles dans la scene, sinon la deuxieme voix
+  const droite = d.lignes.some((l) => l.qui === "moi") ? "moi" : d.lignes.find((l) => l.qui !== d.lignes[0].qui)?.qui;
+  const aDroite = (q) => q === droite;
   titrePage(u ? "Le dialogue" : "Écouter");
   V().innerHTML = `<h2 class="t2">${esc(d.titre)}</h2>
     <p class="small" style="margin:0">1. Écoute sans le texte. 2. Réécoute avec le texte. 3. Coche « Pause pour répéter » et répète chaque réplique.</p>
@@ -882,8 +885,9 @@ function bandeauMaj() {
   $("maj-non").onclick = () => b.remove();
 }
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
-  const avait = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener("controllerchange", () => { if (avait) bandeauMaj(); });
+  // la premiere prise de controle (premiere visite) n'est pas une mise a jour ; les suivantes, si
+  let controle = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (controle) bandeauMaj(); controle = true; });
   navigator.serviceWorker.register("sw.js").then((reg) => {
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => {}); });
   }).catch(() => {});
